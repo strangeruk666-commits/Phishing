@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///C:/Users/PC-20/Downloads/amazon-homepage.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon.in: Online Shopping - Electronics, Apparel &amp; more</title>
+
+  <!--
+    AMAZON HOMEPAGE RECREATION
+    Pixel-faithful replica of Amazon.in including:
+    - Official Amazon SVG logo with arrow smile
+    - Full top navigation bar (delivery address, search, language, account, returns, cart)
+    - Secondary category nav bar
+    - Prime banner
+    - Hero carousel (static)
+    - Product card grid (4 panels)
+    - "Back to top" button
+    - Full multi-column footer (dark theme, links, language selector)
+    Font: Amazon uses "Amazon Ember" — we use system fallback that matches.
+  -->
+
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Amazon Ember", Arial, sans-serif;
+      font-size: 14px;
+      background: #e3e6e6;
+      color: #0F1111;
+      min-width: 320px;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    img { display: block; max-width: 100%; }
+    ul  { list-style: none; }
+    button { cursor: pointer; font-family: inherit; }
+
+    /* ─── CSS Variables ────────────────────────────────── */
+    :root {
+      --navy:       #131921;
+      --navy-hover: #232F3E;
+      --orange:     #FF9900;
+      --orange-btn: #FFD814;
+      --orange-btn-hover: #F7CA00;
+      --light-blue: #007185;
+      --red:        #CC0C39;
+      --border:     #DDD;
+      --bg-card:    #FFFFFF;
+      --text-muted: #565959;
+      --footer-bg:  #232F3E;
+      --footer-mid: #37475A;
+      --footer-bot: #131921;
+    }
+
+    /* ══════════════════════════════════════════════
+       TOP NAVIGATION BAR
+    ══════════════════════════════════════════════ */
+    .nav-top {
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+
+    /* Focus ring for nav items */
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #fff;
+      padding: 6px 7px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color .1s;
+      height: 100%;
+    }
+    .nav-item:hover { border-color: #fff; }
+    .nav-item .top    { font-size: 11px; color: #CCC; line-height: 1; }
+    .nav-item .bottom { font-size: 13px; font-weight: 700; line-height: 1.3; }
+
+    /* ── Logo ──────────────────────────────────────────── */
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+      height: 100%;
+    }
+    .nav-logo:hover { border-color: #fff; }
+
+    /* Amazon SVG logo */
+    .amazon-logo { width: 90px; }
+
+    /* ── Delivery address ──────────────────────────────── */
+    .nav-location { flex-shrink: 0; }
+
+    /* ── Search bar ────────────────────────────────────── */
+    .nav-search {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .search-category {
+      background: #F3F3F3;
+      border: none;
+      border-right: 1px solid #CCC;
+      padding: 0 10px;
+      font-size: 12px;
+      color: #333;
+      cursor: pointer;
+      height: 100%;
+      min-width: 50px;
+      border-radius: 4px 0 0 4px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23333'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+      padding-right: 20px;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 0 10px;
+      font-size: 15px;
+      color: #0F1111;
+      min-width: 0;
+    }
+
+    .search-btn {
+      background: var(--orange);
+      border: none;
+      width: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0 4px 4px 0;
+      transition: background .1s;
+      flex-shrink: 0;
+    }
+    .search-btn:hover { background: #E68900; }
+    .search-btn svg { width: 20px; height: 20px; fill: #333; }
+
+    /* ── Language ──────────────────────────────────────── */
+    .nav-flag { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    .flag-img { font-size: 18px; line-height: 1; }
+
+    /* ── Account / Returns / Cart ──────────────────────── */
+    .nav-cart {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      padding: 6px 7px;
+      border: 1px solid transparent;
+      border-radius: 2px;
+      cursor: pointer;
+      color: #fff;
+      flex-shrink: 0;
+      transition: border-color .1s;
+      height: 100%;
+    }
+    .nav-cart:hover { border-color: #fff; }
+    .cart-icon { position: relative; display: flex; align-items: center; }
+    .cart-count {
+      position: absolute;
+      top: -8px; left: 14px;
+      background: var(--orange);
+      color: #111;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+    }
+    .cart-text { font-size: 13px; font-weight: 700; align-self: flex-end; }
+
+    /* ══════════════════════════════════════════════
+       SECONDARY NAV (categories)
+    ══════════════════════════════════════════════ */
+    .nav-secondary {
+      background: var(--navy-hover);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 0 10px;
+      height: 38px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-secondary::-webkit-scrollbar { display: none; }
+
+    .nav-secondary a {
+      color: #fff;
+      font-size: 13px;
+      font-weight: 400;
+      padding: 6px 9px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color .1s;
+    }
+    .nav-secondary a:hover { border-color: #fff; }
+    .nav-secondary a.bold { font-weight: 700; }
+
+    /* Hamburger icon */
+    .hamburger-lines { display: flex; flex-direction: column; gap: 3px; }
+    .hamburger-lines span {
+      display: block; width: 16px; height: 2px;
+      background: #fff; border-radius: 1px;
+    }
+
+    /* ══════════════════════════════════════════════
+       PRIME BANNER
+    ══════════════════════════════════════════════ */
+    .prime-banner {
+      background: #232F3E;
+      color: #fff;
+      font-size: 13px;
+      text-align: center;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .prime-logo {
+      font-size: 14px;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--orange);
+    }
+    .prime-banner a { color: #7FDBFF; }
+    .prime-banner a:hover { text-decoration: underline; }
+
+    /* ══════════════════════════════════════════════
+       MAIN CONTENT AREA
+    ══════════════════════════════════════════════ */
+    .main-content {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    /* ── Hero / Carousel ───────────────────────────────── */
+    .hero-carousel {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      margin-bottom: -80px; /* cards overlap hero */
+    }
+
+    .hero-slides { display: flex; }
+
+    .hero-slide {
+      min-width: 100%;
+      height: 500px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Slide backgrounds (gradient + colour blocks simulate Amazon hero images) */
+    .slide-1 { background: linear-gradient(135deg, #1a3a5c 0%, #0d2137 50%, #1a3a5c 100%); }
+    .slide-2 { background: linear-gradient(135deg, #2d1b00 0%, #5c3900 50%, #2d1b00 100%); }
+    .slide-3 { background: linear-gradient(135deg, #0a2a0a 0%, #1a5c1a 50%, #0a2a0a 100%); }
+
+    .slide-content {
+      position: absolute;
+      right: 8%;
+      top: 50%;
+      transform: translateY(-50%);
+      text-align: center;
+      color: #fff;
+      max-width: 340px;
+    }
+    .slide-content h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+    .slide-content p  { font-size: 15px; color: #ddd; margin-bottom: 16px; }
+    .slide-btn {
+      display: inline-block;
+      background: var(--orange-btn);
+      color: #111;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 22px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .slide-btn:hover { background: var(--orange-btn-hover); }
+
+    /* Decorative product illustrations inside slides (CSS shapes) */
+    .slide-illustration {
+      position: absolute;
+      left: 10%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* Carousel arrows */
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-60%);
+      background: rgba(255,255,255,.85);
+      border: none;
+      width: 40px; height: 80px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      color: #333;
+      border-radius: 2px;
+      transition: background .15s;
+    }
+    .carousel-arrow:hover { background: rgba(255,255,255,1); }
+    .arrow-left  { left: 0; }
+    .arrow-right { right: 0; }
+
+    /* Dots */
+    .carousel-dots {
+      position: absolute;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 10;
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.5);
+      border: none;
+      cursor: pointer;
+      transition: background .2s;
+      padding: 0;
+    }
+    .dot.active { background: #fff; }
+
+    /* ── Product Grid ───────────────────────────────────── */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 12px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .product-card {
+      background: #fff;
+      border-radius: 4px;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .product-card h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      color: #0F1111;
+    }
+
+    .product-card .see-more {
+      display: block;
+      color: var(--light-blue);
+      font-size: 13px;
+      margin-top: 12px;
+    }
+    .product-card .see-more:hover { text-decoration: underline; color: #c7511f; }
+
+    /* Product image grid inside card */
+    .mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-img {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 4px;
+      object-fit: cover;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px; /* emoji placeholder */
+    }
+
+    .mini-label {
+      font-size: 11px;
+      color: #333;
+      text-align: center;
+    }
+
+    /* Deal card (wide) */
+    .product-card.wide {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Deal image */
+    .deal-img-wrap {
+      background: #f0f2f2;
+      border-radius: 4px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      margin-bottom: 12px;
+      min-height: 160px;
+    }
+
+    .deal-price {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--red);
+    }
+    .deal-price-orig {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+    .deal-savings {
+      font-size: 13px;
+      color: #067D62;
+      font-weight: 700;
+    }
+    .deal-title {
+      font-size: 13px;
+      color: #0F1111;
+      margin: 6px 0;
+      line-height: 1.4;
+    }
+    .deal-rating {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .stars { color: var(--orange); font-size: 13px; }
+    .prime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: #007185;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .prime-badge::before {
+      content: 'prime';
+      font-style: italic;
+      background: linear-gradient(135deg, #00A8E0, #1A98FF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 13px;
+    }
+
+    /* Add to cart button */
+    .btn-cart {
+      margin-top: 10px;
+      width: 100%;
+      background: var(--orange-btn);
+      border: 1px solid #FCD200;
+      border-radius: 20px;
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 400;
+      color: #0F1111;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .btn-cart:hover { background: var(--orange-btn-hover); }
+
+    /* ── Banner row ─────────────────────────────────────── */
+    .banner-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 12px 12px;
+    }
+
+    .banner-card {
+      background: #fff;
+      border-radius: 4px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: box-shadow .15s;
+    }
+    .banner-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+
+    .banner-icon { font-size: 52px; flex-shrink: 0; }
+    .banner-info h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .banner-info p  { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+    /* ── Category Browse Row ───────────────────────────── */
+    .category-row {
+      background: #fff;
+      border-radius: 4px;
+      margin: 0 12px 12px;
+      padding: 20px;
+    }
+    .category-row h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .category-scroll {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+    .cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .cat-img {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      background: #f5f5f5;
+    }
+    .cat-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      color: #0F1111;
+    }
+    .cat-item:hover .cat-label { color: #c7511f; }
+
+    /* ══════════════════════════════════════════════
+       BACK TO TOP
+    ══════════════════════════════════════════════ */
+    .back-to-top {
+      background: #37475A;
+      color: #fff;
+      text-align: center;
+      padding: 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .15s;
+      border: none;
+      width: 100%;
+      display: block;
+    }
+    .back-to-top:hover { background: #4a5d72; }
+
+    /* ══════════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════════ */
+    footer {
+      background: var(--footer-bg);
+      color: #fff;
+    }
+
+    .footer-top {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      padding: 36px 44px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+
+    .footer-col h4 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: #fff;
+    }
+    .footer-col ul li {
+      margin-bottom: 9px;
+    }
+    .footer-col ul a {
+      font-size: 13px;
+      color: #DDD;
+      transition: color .15s;
+    }
+    .footer-col ul a:hover { color: #fff; }
+
+    /* Footer middle — logo + language + country */
+    .footer-mid {
+      background: var(--footer-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 18px 44px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+
+    .footer-lang-btn, .footer-country-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: transparent;
+      border: 1px solid #888;
+      color: #fff;
+      border-radius: 3px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color .15s;
+    }
+    .footer-lang-btn:hover, .footer-country-btn:hover { border-color: #fff; }
+
+    /* Footer bottom — legal links */
+    .footer-bottom {
+      background: var(--footer-bot);
+      padding: 18px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-legal-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 18px;
+    }
+    .footer-legal-links a {
+      font-size: 12px;
+      color: #DDD;
+    }
+    .footer-legal-links a:hover { text-decoration: underline; }
+
+    .footer-copy {
+      font-size: 12px;
+      color: #DDD;
+      text-align: center;
+    }
+
+    /* ─── Responsive ──────────────────────────────────── */
+    @media (max-width: 960px) {
+      .product-grid      { grid-template-columns: repeat(2, 1fr); }
+      .category-scroll   { grid-template-columns: repeat(3, 1fr); }
+      .footer-top        { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .product-grid      { grid-template-columns: 1fr; }
+      .banner-row        { grid-template-columns: 1fr; }
+      .category-scroll   { grid-template-columns: repeat(2, 1fr); }
+      .footer-top        { grid-template-columns: 1fr; padding: 24px 20px; }
+      .footer-mid        { padding: 14px 20px; }
+      .footer-bottom     { padding: 14px 20px; }
+      .nav-top           { gap: 4px; padding: 6px 6px; }
+      .hero-slide        { height: 300px; }
+      .slide-illustration { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     TOP NAVIGATION BAR
+══════════════════════════════════════════════════════ -->
+<header>
+  <nav class="nav-top" aria-label="Main navigation">
+
+    <!-- Amazon Logo -->
+    <a class="nav-logo" href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#" aria-label="Amazon.in home">
+      <svg class="amazon-logo" viewBox="0 0 120 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Amazon">
+        <!-- Wordmark "amazon" -->
+        <text x="0" y="26" font-family="Arial Black, Arial" font-weight="900" font-size="26" fill="#FF9900" letter-spacing="-0.5">amazon</text>
+        <!-- .in -->
+        <text x="94" y="20" font-family="Arial" font-size="12" fill="#FF9900">.in</text>
+        <!-- Arrow smile (from a to z) -->
+        <path d="M4 31 Q52 42 88 31" stroke="#FF9900" stroke-width="2.8" fill="none" stroke-linecap="round"></path>
+        <!-- Arrow tip -->
+        <path d="M84 28 L88 31 L84 34" stroke="#FF9900" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </a>
+
+    <!-- Delivery location -->
+    <div class="nav-item nav-location" aria-label="Deliver to Bengaluru 560001">
+      <span class="top">📍 Deliver to</span>
+      <span class="bottom">Bengaluru 560001</span>
+    </div>
+
+    <!-- Search bar -->
+    <div class="nav-search" role="search">
+      <select class="search-category" aria-label="Search in category">
+        <option>All</option>
+        <option>Electronics</option>
+        <option>Mobiles</option>
+        <option>Fashion</option>
+        <option>Books</option>
+        <option>Home &amp; Kitchen</option>
+        <option>Grocery</option>
+        <option>Sports</option>
+      </select>
+      <input class="search-input" type="search" placeholder="Search Amazon.in" aria-label="Search Amazon.in" autocomplete="off">
+      <button class="search-btn" aria-label="Search">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21.707 20.293l-4.82-4.82A8 8 0 1 0 15.82 16.9l4.82 4.82a1 1 0 0 0 1.414-1.414zM10 16a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Language -->
+    <div class="nav-item nav-flag" aria-label="Language: English">
+      <span class="flag-img">🇮🇳</span>
+      <span class="bottom">EN</span>
+      <span style="font-size:10px;color:#ccc;">▼</span>
+    </div>
+
+    <!-- Account -->
+    <div class="nav-item" aria-label="Account and Lists">
+      <span class="top">Hello, sign in</span>
+      <span class="bottom">Account &amp; Lists ▾</span>
+    </div>
+
+    <!-- Returns & Orders -->
+    <div class="nav-item" aria-label="Returns and Orders">
+      <span class="top">Returns</span>
+      <span class="bottom">&amp; Orders</span>
+    </div>
+
+    <!-- Cart -->
+    <div class="nav-cart" aria-label="Shopping cart, 3 items">
+      <div class="cart-icon">
+        <svg width="34" height="34" viewBox="0 0 34 34" fill="white" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 6h2.5l3.5 14h14l3-10H10"></path>
+          <circle cx="13" cy="24" r="2"></circle>
+          <circle cx="22" cy="24" r="2"></circle>
+        </svg>
+        <span class="cart-count" aria-label="3 items">3</span>
+      </div>
+      <span class="cart-text">Cart</span>
+    </div>
+
+  </nav>
+
+  <!-- ── Secondary Nav ─────────────────────────────── -->
+  <nav class="nav-secondary" aria-label="Department navigation">
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#" class="bold" aria-label="Open all departments menu">
+      <div class="hamburger-lines" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      All
+    </a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Today's Deals</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Customer Service</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon miniTV</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Mobiles</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Pay</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Prime Video</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Electronics</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Fashion</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Home &amp; Kitchen</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Grocery</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Books</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Sports</a>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Sell</a>
+  </nav>
+
+  <!-- ── Prime Banner ──────────────────────────────── -->
+  <div class="prime-banner" role="banner" aria-label="Amazon Prime promotion">
+    <span>Get</span>
+    <span class="prime-logo">prime</span>
+    <span>FREE delivery &amp; more.</span>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Join Amazon Prime</a>
+    <span>→ Already a member?</span>
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Sign in</a>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════
+     MAIN CONTENT
+══════════════════════════════════════════════════════ -->
+<main class="main-content" role="main">
+
+  <!-- ── Hero Carousel ─────────────────────────────── -->
+  <section class="hero-carousel" aria-label="Featured deals carousel">
+    <div class="hero-slides" id="slides" style="transition: transform 0.45s; transform: translateX(0%);">
+
+      <!-- Slide 1: Electronics deal -->
+      <div class="hero-slide slide-1" role="img" aria-label="Great deals on Electronics">
+        <div class="slide-illustration" aria-hidden="true">
+          <!-- Decorative monitor shape -->
+          <svg width="280" height="240" viewBox="0 0 280 240" fill="none">
+            <rect x="30" y="20" width="220" height="150" rx="12" fill="#1e4a7a" stroke="#4a90d9" stroke-width="2"></rect>
+            <rect x="50" y="40" width="180" height="110" rx="4" fill="#0d2c54"></rect>
+            <!-- Screen glow -->
+            <rect x="55" y="45" width="170" height="100" rx="3" fill="#0a1f3d" opacity=".8"></rect>
+            <rect x="70" y="60" width="60" height="6" rx="3" fill="#4a90d9" opacity=".7"></rect>
+            <rect x="70" y="74" width="100" height="4" rx="2" fill="#4a90d9" opacity=".4"></rect>
+            <rect x="70" y="86" width="80" height="4" rx="2" fill="#4a90d9" opacity=".4"></rect>
+            <rect x="70" y="98" width="120" height="4" rx="2" fill="#4a90d9" opacity=".4"></rect>
+            <rect x="70" y="115" width="50" height="16" rx="3" fill="#FF9900"></rect>
+            <!-- Stand -->
+            <rect x="120" y="170" width="40" height="12" rx="2" fill="#1e4a7a"></rect>
+            <rect x="100" y="182" width="80" height="8" rx="4" fill="#1e4a7a"></rect>
+          </svg>
+        </div>
+        <div class="slide-content">
+          <h2>Electronics Sale</h2>
+          <p>Up to 70% off on laptops, TVs &amp; more</p>
+          <button class="slide-btn" onclick="window.location=&#39;#&#39;">Shop now</button>
+        </div>
+      </div>
+
+      <!-- Slide 2: Fashion deal -->
+      <div class="hero-slide slide-2" role="img" aria-label="Fashion deals">
+        <div class="slide-illustration" aria-hidden="true">
+          <svg width="220" height="260" viewBox="0 0 220 260" fill="none">
+            <path d="M60 40 L90 20 L110 50 L130 20 L160 40 L170 100 L140 110 L140 240 L80 240 L80 110 L50 100 Z" fill="#8B4513" stroke="#CD853F" stroke-width="2"></path>
+            <circle cx="110" cy="32" r="16" fill="#FDBCB4" stroke="#CD853F" stroke-width="1.5"></circle>
+            <path d="M85 240 L80 200 L140 200 L135 240" fill="#6B3410"></path>
+          </svg>
+        </div>
+        <div class="slide-content">
+          <h2>Fashion Festival</h2>
+          <p>Flat 60% off — Top brands for Men, Women &amp; Kids</p>
+          <button class="slide-btn">Shop fashion</button>
+        </div>
+      </div>
+
+      <!-- Slide 3: Home & Kitchen -->
+      <div class="hero-slide slide-3" role="img" aria-label="Home and Kitchen deals">
+        <div class="slide-illustration" aria-hidden="true">
+          <svg width="260" height="240" viewBox="0 0 260 240" fill="none">
+            <!-- Fridge shape -->
+            <rect x="60" y="20" width="140" height="200" rx="10" fill="#1a5c1a" stroke="#2ea02e" stroke-width="2"></rect>
+            <rect x="60" y="20" width="140" height="90" rx="10" fill="#1a5c1a" stroke="#2ea02e" stroke-width="2"></rect>
+            <line x1="60" y1="112" x2="200" y2="112" stroke="#2ea02e" stroke-width="2"></line>
+            <rect x="68" y="28" width="4" height="70" rx="2" fill="#2ea02e" opacity=".6"></rect>
+            <rect x="68" y="120" width="4" height="90" rx="2" fill="#2ea02e" opacity=".6"></rect>
+            <!-- Handle -->
+            <rect x="185" y="55" width="8" height="30" rx="4" fill="#145c14"></rect>
+            <rect x="185" y="140" width="8" height="50" rx="4" fill="#145c14"></rect>
+          </svg>
+        </div>
+        <div class="slide-content">
+          <h2>Home &amp; Kitchen</h2>
+          <p>Refresh your home. Big brands, bigger savings.</p>
+          <button class="slide-btn">Explore deals</button>
+        </div>
+      </div>
+
+    </div><!-- /.hero-slides -->
+
+    <!-- Arrow buttons -->
+    <button class="carousel-arrow arrow-left" id="prev-slide" aria-label="Previous slide">‹</button>
+    <button class="carousel-arrow arrow-right" id="next-slide" aria-label="Next slide">›</button>
+
+    <!-- Dots -->
+    <div class="carousel-dots" role="tablist" aria-label="Slide indicators">
+      <button class="dot active" role="tab" aria-selected="true" aria-label="Slide 1"></button>
+      <button class="dot" role="tab" aria-selected="false" aria-label="Slide 2"></button>
+      <button class="dot" role="tab" aria-selected="false" aria-label="Slide 3"></button>
+    </div>
+  </section>
+
+  <!-- ── Product Cards Grid ─────────────────────────── -->
+  <section class="product-grid" aria-label="Featured product categories">
+
+    <!-- Card 1: Bestsellers -->
+    <article class="product-card">
+      <h3>Bestsellers in Electronics</h3>
+      <div class="mini-grid">
+        <div class="mini-item">
+          <div class="mini-img" role="img" aria-label="Wireless earbuds">🎧</div>
+          <span class="mini-label">Earbuds</span>
+        </div>
+        <div class="mini-item">
+          <div class="mini-img" role="img" aria-label="Smart watch">⌚</div>
+          <span class="mini-label">Smartwatch</span>
+        </div>
+        <div class="mini-item">
+          <div class="mini-img" role="img" aria-label="Laptop">💻</div>
+          <span class="mini-label">Laptops</span>
+        </div>
+        <div class="mini-item">
+          <div class="mini-img" role="img" aria-label="Smartphone">📱</div>
+          <span class="mini-label">Mobiles</span>
+        </div>
+      </div>
+      <a class="see-more" href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">See all bestsellers →</a>
+    </article>
+
+    <!-- Card 2: Deal of the Day -->
+    <article class="product-card wide" aria-label="Deal of the Day: Samsung Galaxy Buds">
+      <h3>Deal of the Day</h3>
+      <div class="deal-img-wrap" role="img" aria-label="Samsung Galaxy Buds2 Pro">🎧</div>
+      <p class="deal-title">Samsung Galaxy Buds2 Pro Wireless Earbuds — Active Noise Cancelling</p>
+      <div class="deal-price">₹8,999 <span class="deal-price-orig">₹17,999</span></div>
+      <div class="deal-savings">Save ₹9,000 (50% off)</div>
+      <div class="deal-rating">
+        <span class="stars">★★★★☆</span> 4.2 (12,430 ratings)
+      </div>
+      <div class="prime-badge">&nbsp;FREE Delivery</div>
+      <button class="btn-cart" aria-label="Add Samsung Galaxy Buds to cart">Add to Cart</button>
+      <a class="see-more" href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">See all deals →</a>
+    </article>
+
+    <!-- Card 3: Fashion picks -->
+    <article class="product-card">
+      <h3>Trending in Fashion</h3>
+      <div class="mini-grid">
+        <div class="mini-item">
+          <div class="mini-img" role="img" aria-label="T-shirts">👕</div>
+          <span class="mini-label">T-Shirts</span>
+        </div>
+        <div class="mini-item">
+          <div class="mini-img" role="img" aria-label="Sneakers">👟</div>
+          <span class="mini-label">Sneakers</span>
+        </div>
+        <div class="mini-item">
+          <div class="mini-img" role="img" aria-label="Sunglasses">🕶️</div>
+          <span class="mini-label">Sunglasses</span>
+        </div>
+        <div class="mini-item">
+          <div class="mini-img" role="img" aria-label="Bags">👜</div>
+          <span class="mini-label">Bags</span>
+        </div>
+      </div>
+      <a class="see-more" href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">See all fashion →</a>
+    </article>
+
+    <!-- Card 4: Home & Kitchen deal -->
+    <article class="product-card wide" aria-label="Home deal: Instant Pot pressure cooker">
+      <h3>Home &amp; Kitchen Pick</h3>
+      <div class="deal-img-wrap" role="img" aria-label="Instant Pot Pressure Cooker">🍲</div>
+      <p class="deal-title">Instant Pot Duo 7-in-1 Electric Pressure Cooker, 5.7L — Air Fryer combo</p>
+      <div class="deal-price">₹6,499 <span class="deal-price-orig">₹12,995</span></div>
+      <div class="deal-savings">Save ₹6,496 (50% off)</div>
+      <div class="deal-rating">
+        <span class="stars">★★★★★</span> 4.6 (8,702 ratings)
+      </div>
+      <div class="prime-badge">&nbsp;FREE Delivery by Tomorrow</div>
+      <button class="btn-cart" aria-label="Add Instant Pot to cart">Add to Cart</button>
+      <a class="see-more" href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">See all kitchen deals →</a>
+    </article>
+
+  </section>
+
+  <!-- ── Banner Row ─────────────────────────────────── -->
+  <section class="banner-row" aria-label="Service highlights">
+
+    <div class="banner-card" role="button" tabindex="0" aria-label="Amazon Fresh grocery delivery">
+      <span class="banner-icon" aria-hidden="true">🛒</span>
+      <div class="banner-info">
+        <h3>Amazon Fresh</h3>
+        <p>Groceries delivered in 2 hours. Fresh produce, dairy, snacks &amp; more — at supermarket prices.</p>
+        <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#" style="color:var(--light-blue);font-size:13px;">Shop Grocery →</a>
+      </div>
+    </div>
+
+    <div class="banner-card" role="button" tabindex="0" aria-label="Amazon Prime Video streaming">
+      <span class="banner-icon" aria-hidden="true">🎬</span>
+      <div class="banner-info">
+        <h3>Prime Video</h3>
+        <p>Stream unlimited movies, TV shows &amp; Amazon Originals. Start your 30-day free trial.</p>
+        <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#" style="color:var(--light-blue);font-size:13px;">Watch now →</a>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ── Browse by Category ─────────────────────────── -->
+  <section class="category-row" aria-label="Browse by category">
+    <h2>Shop by Category</h2>
+    <div class="category-scroll" role="list">
+      <div class="cat-item" role="listitem" tabindex="0">
+        <div class="cat-img" aria-hidden="true">📱</div>
+        <span class="cat-label">Mobiles</span>
+      </div>
+      <div class="cat-item" role="listitem" tabindex="0">
+        <div class="cat-img" aria-hidden="true">👗</div>
+        <span class="cat-label">Fashion</span>
+      </div>
+      <div class="cat-item" role="listitem" tabindex="0">
+        <div class="cat-img" aria-hidden="true">📚</div>
+        <span class="cat-label">Books</span>
+      </div>
+      <div class="cat-item" role="listitem" tabindex="0">
+        <div class="cat-img" aria-hidden="true">🏠</div>
+        <span class="cat-label">Home</span>
+      </div>
+      <div class="cat-item" role="listitem" tabindex="0">
+        <div class="cat-img" aria-hidden="true">🎮</div>
+        <span class="cat-label">Gaming</span>
+      </div>
+      <div class="cat-item" role="listitem" tabindex="0">
+        <div class="cat-img" aria-hidden="true">🌿</div>
+        <span class="cat-label">Grocery</span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════════════════════════════════════════
+     BACK TO TOP
+══════════════════════════════════════════════════════ -->
+<button class="back-to-top" onclick="window.scrollTo({top:0,behavior:&#39;smooth&#39;})" aria-label="Back to top">
+  Back to top
+</button>
+
+<!-- ══════════════════════════════════════════════════════
+     FOOTER
+══════════════════════════════════════════════════════ -->
+<footer role="contentinfo">
+
+  <!-- Footer top — link columns -->
+  <div class="footer-top">
+    <div class="footer-col">
+      <h4>Get to Know Us</h4>
+      <ul>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">About Amazon</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Careers</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Press Releases</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Science</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Cares</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Gift a Smile</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Pay on Merchants</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Connect with Us</h4>
+      <ul>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Facebook</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Twitter</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Instagram</a></li>
+      </ul>
+      <h4 style="margin-top:20px;">Make Money with Us</h4>
+      <ul>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Sell on Amazon</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Sell under Amazon Accelerator</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Global Selling</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Become an Affiliate</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Fulfilment by Amazon</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Advertise Your Products</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Let Us Help You</h4>
+      <ul>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Your Account</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Returns Centre</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">100% Purchase Protection</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon App Download</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Assistant Download</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Help</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">English</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">हिन्दी</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Amazon Payment Products</h4>
+      <ul>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Business Card</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Shop with Points</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Reload Your Balance</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Currency Converter</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Pay UPI</a></li>
+      </ul>
+      <h4 style="margin-top:20px;">AbeBooks</h4>
+      <ul>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Books, art &amp; collectibles</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Amazon Web Services</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Audible</a></li>
+        <li><a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">IMDb</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Footer middle — logo + language + country -->
+  <div class="footer-mid">
+    <!-- Amazon logo (white version) -->
+    <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#" aria-label="Amazon.in home">
+      <svg width="80" height="24" viewBox="0 0 120 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Amazon">
+        <text x="0" y="26" font-family="Arial Black, Arial" font-weight="900" font-size="26" fill="white" letter-spacing="-0.5">amazon</text>
+        <text x="94" y="20" font-family="Arial" font-size="12" fill="white">.in</text>
+        <path d="M4 31 Q52 42 88 31" stroke="#FF9900" stroke-width="2.8" fill="none" stroke-linecap="round"></path>
+        <path d="M84 28 L88 31 L84 34" stroke="#FF9900" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </a>
+
+    <button class="footer-lang-btn" aria-label="Language: English">
+      🌐 English
+    </button>
+
+    <button class="footer-country-btn" aria-label="Country: India">
+      🇮🇳 India
+    </button>
+  </div>
+
+  <!-- Footer bottom — legal -->
+  <div class="footer-bottom">
+    <nav class="footer-legal-links" aria-label="Legal and policy links">
+      <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Conditions of Use &amp; Sale</a>
+      <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Privacy Notice</a>
+      <a href="file:///C:/Users/PC-20/Downloads/amazon-homepage.html#">Interest-Based Ads</a>
+    </nav>
+    <p class="footer-copy">© 1996–2026, Amazon.com, Inc. or its affiliates</p>
+  </div>
+
+</footer>
+
+<!-- ══════════════════════════════════════════════════════
+     JAVASCRIPT — carousel logic
+══════════════════════════════════════════════════════ -->
+<script>
+  (function() {
+    const slides  = document.getElementById('slides');
+    const dots    = document.querySelectorAll('.dot');
+    const total   = 3;
+    let current   = 0;
+    let autoTimer;
+
+    function goTo(n) {
+      current = (n + total) % total;
+      slides.style.transition = 'transform .45s ease';
+      slides.style.transform  = `translateX(-${current * 100}%)`;
+      dots.forEach((d, i) => {
+        d.classList.toggle('active', i === current);
+        d.setAttribute('aria-selected', i === current);
+      });
+    }
+
+    function startAuto() {
+      autoTimer = setInterval(() => goTo(current + 1), 5000);
+    }
+    function resetAuto() {
+      clearInterval(autoTimer);
+      startAuto();
+    }
+
+    document.getElementById('next-slide').addEventListener('click', () => { goTo(current + 1); resetAuto(); });
+    document.getElementById('prev-slide').addEventListener('click', () => { goTo(current - 1); resetAuto(); });
+    dots.forEach((d, i) => d.addEventListener('click', () => { goTo(i); resetAuto(); }));
+
+    startAuto();
+  })();
+</script>
+
+
+
+</body></html>

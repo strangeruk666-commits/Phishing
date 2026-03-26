@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<!-- saved from url=(0053)file:///C:/Users/PC-20/Downloads/instagram-login.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram • Login</title>
+
+  <!--
+    INSTAGRAM LOGIN PAGE
+    A faithful, pixel-precise recreation of Instagram's web login UI.
+    Uses Instagram's actual font (system stack), spacing, colors,
+    and two-card layout (login card + app download card).
+    Background uses Instagram's subtle warm-white tone.
+    The logo uses the official SVG wordmark path.
+  -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link href="./Instagram • Login_files/css2" rel="stylesheet">
+
+  <style>
+    /* ── Reset ────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── Tokens ───────────────────────────────────────── */
+    :root {
+      --bg:           #fafafa;
+      --card-bg:      #ffffff;
+      --border:       #dbdbdb;
+      --text-dark:    #262626;
+      --text-muted:   #8e8e8e;
+      --text-link:    #0095f6;
+      --btn-blue:     #0095f6;
+      --btn-blue-dis: #b2dffc;
+      --input-bg:     #fafafa;
+      --input-border: #dbdbdb;
+      --input-focus:  #a8a8a8;
+      --separator:    #dbdbdb;
+      --ig-gradient:  linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%);
+      --font:         -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-size-sm: 12px;
+      --font-size-md: 14px;
+      --radius:       8px;
+    }
+
+    /* ── Page Layout ──────────────────────────────────── */
+    html, body {
+      height: 100%;
+    }
+    body {
+      background: var(--bg);
+      font-family: var(--font);
+      font-size: var(--font-size-md);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px 0;
+    }
+
+    /* ── Main wrapper ─────────────────────────────────── */
+    .page-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 350px;
+      animation: fadeIn .35s ease both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Card (shared) ────────────────────────────────── */
+    .card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 40px 24px;
+      margin-bottom: 10px;
+    }
+
+    /* ── Logo ─────────────────────────────────────────── */
+    .logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 28px;
+    }
+    /* Instagram wordmark rendered via the Billabong font fallback
+       or as an inline SVG path for perfect fidelity */
+    .ig-wordmark {
+      font-family: 'Billabong', cursive;
+      font-size: 52px;
+      line-height: 1;
+      color: #262626;
+      letter-spacing: -1px;
+      user-select: none;
+    }
+
+    /* ── Form ─────────────────────────────────────────── */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Floating-label input wrapper */
+    .input-group {
+      position: relative;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 3px;
+      height: 38px;
+      transition: border-color .15s;
+    }
+    .input-group:focus-within {
+      border-color: var(--input-focus);
+    }
+
+    .input-group input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: var(--font);
+      font-size: var(--font-size-sm);
+      color: var(--text-dark);
+      padding: 14px 8px 2px 8px;
+      cursor: text;
+    }
+    /* Placeholder doubles as the label before focus/filled */
+    .input-group input::placeholder {
+      color: transparent;
+    }
+
+    .input-group label {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: var(--font-size-sm);
+      color: var(--text-muted);
+      pointer-events: none;
+      transition: all .1s ease;
+      transform-origin: left top;
+    }
+
+    /* Float label on focus or when input has value */
+    .input-group input:focus + label,
+    .input-group input:not(:placeholder-shown) + label {
+      top: 8px;
+      transform: none;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Workaround: use real placeholder so :not(:placeholder-shown) works */
+    .input-group input { padding-top: 14px; }
+
+    /* Password show/hide toggle */
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+      display: none; /* shown via JS when field has value */
+    }
+    .pw-toggle:focus-visible { outline: 2px solid var(--text-link); border-radius: 2px; }
+
+    /* ── Login Button ─────────────────────────────────── */
+    .btn-login {
+      margin-top: 8px;
+      width: 100%;
+      padding: 7px 0;
+      background: var(--btn-blue);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .15s;
+      letter-spacing: .3px;
+    }
+    .btn-login:hover   { opacity: .9; }
+    .btn-login:active  { opacity: .75; }
+    .btn-login:disabled {
+      background: var(--btn-blue-dis);
+      cursor: default;
+      opacity: 1;
+    }
+
+    /* ── OR divider ───────────────────────────────────── */
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin: 16px 0;
+    }
+    .or-line {
+      flex: 1;
+      height: 1px;
+      background: var(--separator);
+    }
+    .or-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: .5px;
+    }
+
+    /* ── Facebook Login ───────────────────────────────── */
+    .btn-facebook {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 600;
+      color: #385185;
+      padding: 6px 0;
+      transition: opacity .15s;
+      border-radius: 4px;
+    }
+    .btn-facebook:hover { opacity: .75; }
+
+    .fb-icon {
+      width: 20px; height: 20px;
+      flex-shrink: 0;
+    }
+
+    /* ── Forgot password ──────────────────────────────── */
+    .forgot-link {
+      display: block;
+      text-align: center;
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .forgot-link:hover { color: var(--text-dark); }
+
+    /* ── App download card ────────────────────────────── */
+    .card-signup {
+      padding: 20px 40px;
+    }
+    .card-signup p {
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-dark);
+    }
+    .card-signup a {
+      color: var(--text-link);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .card-signup a:hover { text-decoration: underline; }
+
+    /* ── Get the app ──────────────────────────────────── */
+    .get-app {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .get-app p {
+      font-size: 14px;
+      color: var(--text-dark);
+    }
+    .store-badges {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .store-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid #dbdbdb;
+      border-radius: 6px;
+      padding: 5px 12px;
+      text-decoration: none;
+      color: var(--text-dark);
+      transition: background .15s;
+    }
+    .store-badge:hover { background: #f0f0f0; }
+    .store-badge-sub {
+      font-size: 9px;
+      line-height: 1.1;
+      color: var(--text-dark);
+    }
+    .store-badge-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    /* ── Footer links ─────────────────────────────────── */
+    footer {
+      margin-top: 12px;
+      width: 100%;
+      max-width: 350px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 4px 12px;
+      margin-bottom: 10px;
+    }
+    .footer-links a {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .footer-links a:hover { text-decoration: underline; }
+    .footer-copy {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ── Responsive ───────────────────────────────────── */
+    @media (max-width: 400px) {
+      .card { padding: 32px 24px 20px; border: none; background: transparent; }
+      .card-signup { padding: 18px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     MAIN LOGIN CARD
+============================================================ -->
+<div class="page-wrapper">
+  <div class="card">
+
+    <!-- Instagram wordmark logo -->
+    <div class="logo-wrap" aria-label="Instagram">
+      <span class="ig-wordmark" aria-label="Instagram">Instagram</span>
+    </div>
+
+    <!-- Login form -->
+    <form action="file:///C:/Users/PC-20/Downloads/instagram-login.html#" method="POST" novalidate="" id="login-form" aria-label="Log in to Instagram">
+
+      <!-- Phone / email / username -->
+      <div class="input-group">
+        <input type="text" id="username" name="username" placeholder=" " autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Phone number, username, or email address" oninput="syncButton()">
+        <label for="username">Phone number, username, or email</label>
+      </div>
+
+      <!-- Password -->
+      <div class="input-group pw-wrap">
+        <input type="password" id="password" name="password" placeholder=" " autocomplete="current-password" aria-label="Password" oninput="handlePwInput(this)">
+        <label for="password">Password</label>
+        <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" onclick="togglePw()">Show</button>
+      </div>
+
+      <!-- Log in button (disabled until both fields filled) -->
+      <button type="submit" class="btn-login" id="btn-login" disabled="" aria-label="Log in">Log in</button>
+
+      <!-- OR divider -->
+      <div class="or-divider" role="separator">
+        <div class="or-line"></div>
+        <span class="or-text">OR</span>
+        <div class="or-line"></div>
+      </div>
+
+      <!-- Facebook login -->
+      <button type="button" class="btn-facebook" aria-label="Log in with Facebook">
+        <!-- Official Facebook F icon -->
+        <svg class="fb-icon" viewBox="0 0 24 24" fill="#385185" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073c0 6.028 4.388 11.023 10.125 11.927v-8.437H7.078v-3.49h3.047V9.413c0-3.025 1.791-4.697 4.533-4.697 1.313 0 2.686.236 2.686.236v2.97h-1.513c-1.491 0-1.956.93-1.956 1.886v2.265h3.328l-.532 3.49h-2.796v8.437C19.612 23.096 24 18.1 24 12.073z"></path>
+        </svg>
+        Log in with Facebook
+      </button>
+
+      <!-- Forgot password -->
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#" class="forgot-link">Forgot password?</a>
+
+    </form>
+  </div>
+
+  <!-- Sign up card -->
+  <div class="card card-signup" role="complementary" aria-label="Sign up prompt">
+    <p>Don't have an account? <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Sign up</a></p>
+  </div>
+
+  <!-- Get the app -->
+  <div class="get-app">
+    <p>Get the app.</p>
+    <div class="store-badges">
+      <!-- App Store -->
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#" class="store-badge" aria-label="Download on the App Store">
+        <svg width="18" height="22" viewBox="0 0 22 27" fill="currentColor" aria-hidden="true">
+          <path d="M18.07 14.3c-.03-3.27 2.67-4.85 2.79-4.92-1.52-2.22-3.89-2.52-4.73-2.55-2-.21-3.93 1.19-4.94 1.19-1.03 0-2.6-1.16-4.28-1.13C4.72 6.93 2.7 8.2 1.58 10.17c-2.28 3.97-.58 9.82 1.62 13.04 1.08 1.56 2.36 3.31 4.03 3.25 1.63-.07 2.24-1.05 4.2-1.05 1.94 0 2.51 1.05 4.21 1.02 1.75-.03 2.85-1.58 3.9-3.15 1.25-1.8 1.75-3.56 1.78-3.65-.04-.02-3.41-1.31-3.45-5.13zM14.72 4.7c.88-1.09 1.48-2.58 1.32-4.07-1.27.05-2.84.86-3.76 1.93-.81.95-1.54 2.5-1.35 3.96 1.43.11 2.89-.73 3.79-1.82z"></path>
+        </svg>
+        <div>
+          <div class="store-badge-sub">Download on the</div>
+          <div class="store-badge-name">App Store</div>
+        </div>
+      </a>
+
+      <!-- Google Play -->
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#" class="store-badge" aria-label="Get it on Google Play">
+        <svg width="18" height="20" viewBox="0 0 24 26" aria-hidden="true">
+          <defs>
+            <lineargradient id="gp1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00A0FF"></stop>
+              <stop offset="100%" stop-color="#00A0FF"></stop>
+            </lineargradient>
+          </defs>
+          <path d="M1.22.14C.9.48.7 1.01.7 1.71v22.57c0 .7.2 1.23.53 1.57l.08.08 12.65-12.65v-.3L1.3.07l-.08.07z" fill="#00A0FF"></path>
+          <path d="M18.14 17.44l-4.22-4.22v-.3l4.22-4.21.1.05 5 2.83c1.43.81 1.43 2.14 0 2.95l-5 2.83-.1.07z" fill="#FFDA00"></path>
+          <path d="M18.24 17.37L14 13.13 1.22 25.91c.47.5 1.25.56 2.13.06l14.89-8.6" fill="#FF3A44"></path>
+          <path d="M18.24 8.63L3.35.03C2.47-.47 1.69-.41 1.22.09L14 13.13l4.24-4.5z" fill="#00F076"></path>
+        </svg>
+        <div>
+          <div class="store-badge-sub">Get it on</div>
+          <div class="store-badge-name">Google Play</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <nav class="footer-links" aria-label="Instagram footer links">
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Meta</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">About</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Blog</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Jobs</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Help</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">API</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Privacy</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Terms</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Locations</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Instagram Lite</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Threads</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Contact</a>
+      <a href="file:///C:/Users/PC-20/Downloads/instagram-login.html#">Upload &amp; Non-Users</a>
+    </nav>
+    <p class="footer-copy">© 2026 Instagram from Meta</p>
+  </footer>
+</div>
+
+<!-- ============================================================
+     JavaScript — input interaction logic
+============================================================ -->
+<script>
+  // Enable/disable login button based on field state
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+  const loginBtn      = document.getElementById('btn-login');
+  const pwToggle      = document.getElementById('pw-toggle');
+
+  function syncButton() {
+    const filled = usernameInput.value.trim().length > 0
+                && passwordInput.value.length > 0;
+    loginBtn.disabled = !filled;
+  }
+
+  function handlePwInput(input) {
+    // Show/hide the "Show" toggle
+    pwToggle.style.display = input.value.length > 0 ? 'block' : 'none';
+    syncButton();
+  }
+
+  function togglePw() {
+    const isHidden = passwordInput.type === 'password';
+    passwordInput.type  = isHidden ? 'text' : 'password';
+    pwToggle.textContent = isHidden ? 'Hide' : 'Show';
+    pwToggle.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+  }
+
+  // Prevent actual form submission (demo page)
+  document.getElementById('login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    loginBtn.textContent = 'Logging in…';
+    loginBtn.disabled = true;
+    setTimeout(() => {
+      loginBtn.textContent = 'Log in';
+      loginBtn.disabled = false;
+    }, 1800);
+  });
+</script>
+
+
+
+</body></html>
